@@ -1441,7 +1441,11 @@ mod pdh {
     }
 }
 
-fn main() -> eframe::Result {
+fn run() -> eframe::Result {
+    let mut config = eframe::egui_wgpu::WgpuConfiguration::default();
+    if let eframe::egui_wgpu::WgpuSetup::CreateNew(setup) = &mut config.wgpu_setup {
+        setup.instance_descriptor.backends = wgpu::Backends::DX12;
+    }
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("Performans")
@@ -1451,7 +1455,8 @@ fn main() -> eframe::Result {
             .with_decorations(false)
             .with_has_shadow(false)
             .with_transparent(true),
-        renderer: eframe::Renderer::Glow,
+        renderer: eframe::Renderer::Wgpu,
+        wgpu_options: config,
         ..eframe::NativeOptions::default()
     };
 
@@ -1460,6 +1465,21 @@ fn main() -> eframe::Result {
         options,
         Box::new(|cc| Ok(Box::new(PerformanceApp::new(cc)))),
     )
+}
+
+fn main() -> std::process::ExitCode {
+    if let Err(error) = run() {
+        #[cfg(windows)]
+        {
+            use windows::{core::{w, PCWSTR}, Win32::{Foundation::HWND, UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR}}};
+            let message: Vec<u16> = format!("Performans başlatılamadı.\n{error}").encode_utf16().chain([0]).collect();
+            unsafe { MessageBoxW(Some(HWND::default()), PCWSTR(message.as_ptr()), w!("Performans"), MB_ICONERROR) };
+        }
+        #[cfg(not(windows))]
+        eprintln!("{error}");
+        return std::process::ExitCode::FAILURE;
+    }
+    std::process::ExitCode::SUCCESS
 }
 
 #[cfg(test)]

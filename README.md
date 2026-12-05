@@ -2,7 +2,7 @@
 
 Windows 10 ve 11 için Rust ile geliştirilmiş hafif performans izleme paneli. CPU, GPU, RAM, VRAM ve FPS bilgilerini tek pencerede gösterir.
 
-## v0.2.5 — bağımsız uygulama adı
+## v0.2.6 — bağımsız uygulama adı
 
 Kurulum, Windows Başlat menüsü ve görev yöneticisinde uygulamanın görünen adı yalnızca **Performans** olarak korunur. Mevcut ayarlar ile kurulum kimliği değişmez.
 
